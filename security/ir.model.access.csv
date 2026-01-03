@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_po_approval_history_user,po.approval.history.user,model_po_approval_history,group_po_approval_user,1,0,0,0
+access_po_approval_history_manager,po.approval.history.manager,model_po_approval_history,group_po_approval_manager,1,1,1,0
+access_po_rejection_user,po.rejection.user,model_po_rejection,group_po_approval_user,1,0,0,0
+access_po_rejection_manager,po.rejection.manager,model_po_rejection,group_po_approval_manager,1,1,1,0
+access_po_rejection_wizard_manager,po.rejection.wizard.manager,model_po_rejection_wizard,group_po_approval_manager,1,1,1,1

@@ -1,0 +1,135 @@
+<odoo>
+    <data>
+        <!-- Rejection Tree View -->
+        <record id="view_po_rejection_tree" model="ir.ui.view">
+            <field name="name">po.rejection.tree</field>
+            <field name="model">po.rejection</field>
+            <field name="arch" type="xml">
+                <tree create="0" edit="0" delete="0"
+                      decoration-danger="rejection_reason == 'over_budget'"
+                      decoration-warning="rejection_reason in ['incomplete_info', 'pricing_issue']">
+                    <field name="rejection_date" widget="datetime"/>
+                    <field name="purchase_order_id"/>
+                    <field name="po_partner_id"/>
+                    <field name="user_id"/>
+                    <field name="rejection_reason"/>
+                    <field name="old_state"/>
+                    <field name="po_amount_total" widget="monetary"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Rejection Form View -->
+        <record id="view_po_rejection_form" model="ir.ui.view">
+            <field name="name">po.rejection.form</field>
+            <field name="model">po.rejection</field>
+            <field name="arch" type="xml">
+                <form create="0" edit="0" delete="0">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="%(action_po_approval_history)d"
+                                    type="action"
+                                    class="oe_stat_button"
+                                    icon="fa-history"
+                                    context="{'search_default_purchase_order_id': purchase_order_id}">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_text">View Full History</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="oe_title">
+                            <h1>
+                                <field name="purchase_order_id" readonly="1"/>
+                            </h1>
+                        </div>
+
+                        <group>
+                            <group string="Rejection Information">
+                                <field name="rejection_date" widget="datetime"/>
+                                <field name="user_id"/>
+                                <field name="rejection_reason" widget="badge"/>
+                                <field name="old_state"/>
+                            </group>
+                            <group string="Purchase Order Information">
+                                <field name="po_partner_id"/>
+                                <field name="po_amount_total" widget="monetary"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                        </group>
+
+                        <group string="Rejection Details">
+                            <field name="rejection_notes" nolabel="1" colspan="2" widget="html"/>
+                        </group>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Rejection Search View -->
+        <record id="view_po_rejection_search" model="ir.ui.view">
+            <field name="name">po.rejection.search</field>
+            <field name="model">po.rejection</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="purchase_order_id"/>
+                    <field name="user_id"/>
+                    <field name="po_partner_id"/>
+                    <field name="rejection_reason"/>
+
+                    <filter string="Over Budget" name="over_budget"
+                            domain="[('rejection_reason', '=', 'over_budget')]"/>
+                    <filter string="Unauthorized Vendor" name="unauthorized_vendor"
+                            domain="[('rejection_reason', '=', 'unauthorized_vendor')]"/>
+                    <filter string="Incomplete Information" name="incomplete_info"
+                            domain="[('rejection_reason', '=', 'incomplete_info')]"/>
+                    <filter string="Policy Violation" name="policy_violation"
+                            domain="[('rejection_reason', '=', 'policy_violation')]"/>
+                    <filter string="Pricing Issue" name="pricing_issue"
+                            domain="[('rejection_reason', '=', 'pricing_issue')]"/>
+
+                    <group expand="0" string="Group By">
+                        <filter string="Purchase Order" name="group_po"
+                                context="{'group_by': 'purchase_order_id'}"/>
+                        <filter string="Rejected By" name="group_user"
+                                context="{'group_by': 'user_id'}"/>
+                        <filter string="Rejection Reason" name="group_reason"
+                                context="{'group_by': 'rejection_reason'}"/>
+                        <filter string="Vendor" name="group_vendor"
+                                context="{'group_by': 'po_partner_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Rejection Action -->
+        <record id="action_po_rejection" model="ir.actions.act_window">
+            <field name="name">Rejections</field>
+            <field name="res_model">po.rejection</field>
+            <field name="view_mode">tree,form,pivot,graph</field>
+            <field name="search_view_id" ref="view_po_rejection_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No rejections recorded yet
+                </p>
+                <p>
+                    Rejections will appear here when purchase orders are rejected
+                    through the approval workflow.
+                </p>
+            </field>
+        </record>
+
+        <!-- Menu Item -->
+        <menuitem id="menu_po_rejection"
+                  name="Rejections"
+                  parent="purchase.menu_procurement_management"
+                  action="action_po_rejection"
+                  groups="po_approval_workflow.group_po_approval_user"
+                  sequence="21"/>
+    </data>
+</odoo>
